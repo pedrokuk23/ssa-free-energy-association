@@ -101,9 +101,18 @@ change of decision; no matrix is rejected or repaired; the tracklet covariances 
 Against the archive: With full-state UCTs (8 draws: LEO events 0, 8, 9 x2; MEO 4; QZSS 0; files `e33_r4_*_full.txt`) M and Mn of every method matched the archive at its stored precision (relative difference 0), no decision changed, and the 1e-15 perturbation changed nothing. With tracklets, the Prop ('learn') and Lin ('lin_learn') scores of 3 of the 13
 draws differ from the archive (up to 1 and 2.7 nat) and change by similar amounts under eps = 1e-15: the hard gate of
 the iterated posterior linearization (d^2 < 49 in `ev`) makes them discontinuous, so rounding differences between
-computing environments can move them (likely cause, not confirmed). No Prop decision changed; the Lin decision of the
-QZSS draw did. `e34_rounding_bound.py` shows that counting every tracklet draw with a Prop margin below 0.5 nat as
-wrong (9% of the tracklet draws) removes the primary gain, which is a worst case, not a measured effect; with the
+computing environments can move them.
+
+Campaign-level rounding test (`run35_circ.sh` on the GPU server that produced the archive; `e35_perturbed_rerun.py`
+re-runs `e17_scoreK3.py` unchanged with the predicted covariance scaled by 1+EPS; `e35_analyze.py`; results in
+`e35_summary.json`, `e35_result.txt`, rows `e35_eps1e-15_*.json`): every tracklet scoring of the primary (126 events,
+2520 draws). EPS=0 reproduces all 2520 archived draws exactly (the code is deterministic; the differences above come
+from the computing environment). EPS=1e-15 leaves 163 draws unchanged at stored precision; Prop changes 70 decisions
+(QZSS 57, MEO 13, LEO 0; net 16 fewer correct), Lin 79, CTRLu 0; largest score changes 14 nat (Prop) and 61 nat (Lin),
+in QZSS. Primary with the perturbed tracklet scores: +0.0355 [0.0195, 0.0516], one-sided bound +0.0221,
+p_one 3.8e-5 (archived: +0.0387 [0.0240, 0.0534]). Note: K1=41 must be set; without it the scores differ for all methods.
+`e34_rounding_bound.py` shows that counting every tracklet draw with a Prop margin below 0.5 nat as
+wrong (9% of the tracklet draws) removes the primary gain, which is a worst case, far from the measured effect; with the
 tracklet half set to zero the primary is +0.023 [0.012, 0.034] (full-state half alone: +0.046 [0.024, 0.068]).
 The correlation-scaled condition numbers (up to about 3e10 in e32 and 5e9 in e33) indicate potential sensitivity to
 floating-point errors; no uniform bound on the log-density error is claimed.
